@@ -11,6 +11,7 @@
     <%= form.search_field :q, value: params[:q], placeholder: "Nominativo, codice fiscale, email o telefono" %>
   </label>
   <label class="grow-1">
+    Stato
     <%= form.select :status, [
       ["Tutti", "all"], ["Attivi", "active"], ["Non attivi", "inactive"],
     ], selected: params[:status] %>

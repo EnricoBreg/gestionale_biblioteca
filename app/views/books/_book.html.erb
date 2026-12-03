@@ -31,7 +31,7 @@
     </div>
     <div>
       <dt>Copie disponibili</dt>
-      <dd><%= book.book_copies.size %> su <%= book.book_copies.size %></dd>
+      <dd><%= book.book_copies.count { !it.current_loan } %> di <%= book.book_copies.size %></dd>
     </div>
   </dl>
 
@@ -65,8 +65,11 @@
                   <td>—</td>
                 <% end %>
                 <td class="cell-actions">
-                  <%= link_to "Modifica", edit_book_copy_path(book_copy) %>
-                  <%= link_to "Elimina", book_copy, class: "text-danger", 
+                  <% unless book_copy.current_loan %>
+                    <%= link_to "Presta", new_loan_path(book_copy_id: book_copy.id), class: "outline small", role: :button %>
+                  <% end %>
+                  <%= link_to "Modifica", edit_book_copy_path(book_copy), class: "outline small secondary", role: :button %>
+                  <%= link_to "Elimina", book_copy, class: "outline small danger text-danger", role: :button,
                               data: { turbo_method: :delete, 
                                       turbo_confirm: "Sei sicuro di voler eliminare la copia?" } %>
                 </td>

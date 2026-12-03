@@ -1,0 +1,68 @@
+<% content_for :title, "Prestiti" %>
+
+<div class="page-header">
+  <h1>Prestiti aperti</h1>
+  <%= link_to "Nuovo prestito", new_loan_path, role: "button" %>
+</div>
+
+<%= form_with url: loans_path, method: :get, class: "filters", role: "search" do |form| %>
+  <label class="grow-1">
+    Lettore
+    <%= form.select :member_id, @members.map { ["#{it.full_name} — #{it.tax_code}", it.id] }, 
+                    selected: params[:member_id], include_blank: "Tutti i lettori" %>
+  </label>
+  <label class="grow-1">
+    Libro
+    <%= form.select :book_id, @books.map { ["#{it.title} - #{it.author} (#{it.isbn})", it.id] }, 
+                    selected: params[:book_id], include_blank: "Tutti i libri" %>
+  </label>
+  <div class="flex gap-2">
+    <%= form.button "Filtra", class: "outline", type: :submit %>
+    <%= link_to "Azzera", loans_path, class: "secondary", role: :button %>
+  </div>
+<% end %>
+
+<div id="loans" class="table-wrap">
+  <% if @loans.empty? %>
+    <p>Nessun prestito trovato.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Libro</th>
+          <th scope="col">Copia</th>
+          <th scope="col">Lettore</th>
+          <th scope="col">Inizio</th>
+          <th scope="col">Scadenza</th>
+          <th scope="col">Stato</th>
+          <th scope="col"><span class="sr-only">Azioni</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%# Lo stato NON è una colonna del database: si calcola così:
+                returned_on nullo e due_on passata -> Scaduto    (.badge.late)
+                returned_on nullo e due_on futura  -> In corso   (.badge.info) %>
+        <% @loans.each do |loan| %>
+          <tr>
+            <td class="cell-main"><%= loan.book_copy.book.title %></td>
+            <td class="mono"><%= loan.book_copy.inventory_code %></td>
+            <td class="nowrap"><%= loan.member.full_name %></td>
+            <td class="nowrap"><%= l(loan.started_on) %></td>
+            <td class="nowrap"><%= l(loan.due_on) %></td>
+            <% if loan.overdue? %>
+              <td><span class="badge late">Scaduto</span></td>
+            <% else  %>
+              <td><span class="badge info">In corso</span></td>
+            <% end %>
+            <td class="cell-actions">
+              <%= button_to "Rientra", close_loan_path(loan), method: :patch, 
+                            form: { data: { 
+                              turbo_confirm: "Confermi il rientro per #{loan.book_copy.book.title} - #{loan.book_copy.inventory_code}" 
+                              } }, class: "outline small" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

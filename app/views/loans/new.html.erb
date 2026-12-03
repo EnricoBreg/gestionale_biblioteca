@@ -1,0 +1,15 @@
+<% content_for :title, "Nuovo prestito" %>
+
+<div class="container narrow page">
+  <div>
+    <nav class="breadcrumb" aria-label="Percorso">
+      <%= link_to "Prestiti", loans_path %>
+      <span>Nuovo</span>
+    </nav>
+    <h1>Nuovo prestito</h1>
+  </div>
+
+  <%= render "form", loan: @loan, members: @members, book_copies: @book_copies %>
+</div>
+
+    

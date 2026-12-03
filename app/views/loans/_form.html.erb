@@ -1,0 +1,50 @@
+<%= form_with model: loan, class: "card form-stack" do |form| %>
+  <% if loan.errors.any? %>
+    <div class="alert error" role="alert">
+      <strong>Impossibile salvare il prestito.</strong> Correggi i campi evidenziati e riprova.
+    </div>
+  <% end %>
+
+  <label>
+    <%= Loan.human_attribute_name(:member) %>
+    <%= form.select :member_id, members.map { ["#{it.full_name} — #{it.tax_code}", it.id ] },
+                    { include_blank: "Seleziona un lettore" }, { aria: { invalid: loan.errors.include?(:member) } } %>
+    <small>Sono elencati solo i lettori attualmente attivi.</small>
+    <% if loan.errors.include?(:member) %>
+      <small class="error"><%= loan.errors.full_messages_for(:member).to_sentence %></small>
+    <% end %>
+  </label>
+
+  <label>
+    <%= Loan.human_attribute_name(:book_copy) %>
+    <%= form.select :book_copy_id, book_copies.map { [ "#{it.inventory_code} — #{it.book.title}", it.id] }, 
+                    { include_blank: "Seleziona la copia da prestare" }, { aria: { invalid: loan.errors.include?(:book_copy) } } %>
+    <small>Sono elencate solo le copie disponibili, cioè senza prestiti aperti.</small>
+    <% if loan.errors.include?(:book_copy) %>
+      <small class="error"><%= loan.errors.full_messages_for(:book_copy).to_sentence %></small>
+    <% end %>
+  </label>
+
+  <div class="form-row">
+    <label>
+      <%= Loan.human_attribute_name(:started_on) %>
+      <%= form.date_field :started_on, aria: { invalid: loan.errors.include?(:started_on) } %>
+      <% if loan.errors.include?(:started_on) %>
+        <small class="error"><%= loan.errors.full_messages_for(:started_on).to_sentence %></small>
+      <% end %>
+    </label>
+    <label>
+      <%= Loan.human_attribute_name(:due_on) %>
+      <%= form.date_field :due_on, aria: { invalid: loan.errors.include?(:due_on) } %>
+      <small>Predefinita: 30 giorni dall'inizio.</small>
+      <% if loan.errors.include?(:due_on) %>
+        <small class="error"><%= loan.errors.full_messages_for(:due_on).to_sentence %></small>
+      <% end %>
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <%= link_to "Annulla", loans_path, class: "secondary", role: :button %>
+    <%= form.submit "Registra prestito" %>
+  </div>
+<% end %>

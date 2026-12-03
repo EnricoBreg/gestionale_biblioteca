@@ -79,8 +79,7 @@
                 <td><span class="badge info">In corso</span></td>
               <% end %>
               <td class="cell-actions">
-                <%= button_to "Restituisci", loan, class: "outline", method: :patch,
-                      params: { loan: { returned_on: Date.current } },
+                <%= button_to "Rientra", close_loan_path(loan), class: "outline", method: :patch,
                       form: { data: { turbo_confirm: "Registrare il rientro per #{loan.book_copy.book.title}?" } } %>
               </td>
             </tr>

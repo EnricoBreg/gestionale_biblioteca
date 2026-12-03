@@ -5,10 +5,10 @@
       Biblioteca
     </a>
     <ul class="navbar-links">
-      <li><a href="index.html">Dashboard</a></li>
-      <li><a href="prestiti.html">Prestiti</a></li>
-      <li><%= link_to "Libri", books_path, "aria-current": current_page?(books_path) && "page" %></li>
-      <li><%= link_to "Lettori", members_path, "aria-current": current_page?(members_path) && "page" %></li>
+      <li><%= link_to "Dashboard", root_path %></li>
+      <li><%= link_to "Prestiti", loans_path, "aria-current": controller_name == "loans" && "page" %></li>
+      <li><%= link_to "Libri", books_path, "aria-current": (controller_name == "books" || controller_name == "book_copies") && "page" %></li>
+      <li><%= link_to "Lettori", members_path, "aria-current": controller_name == "members" && "page" %></li>
     </ul>
     <div class="navbar-user">
       <span><%= Current.user.email_address %></span>

@@ -1,7 +1,7 @@
 <%= form_with model: member, class: "card form-stack" do |form| %>
   
   <% if member.errors.any? %>
-   <div class="alert error" role="alert">
+    <div class="alert error" role="alert">
       <strong>Impossibile salvare</strong> Correggi i campi evidenziati e riprova.
     </div>
   <% end %>
