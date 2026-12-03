@@ -151,8 +151,23 @@ class MembersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "filtro sui soli lettori attivi" do
-    get members_path, params: { status: "active" }
-    assert_select "table"
+    get members_url, params: { status: "active" }
     assert_select "tbody tr", text: /#{members(:inactive).full_name}/, count: 0
+  end
+
+  test "pagina del lettore con prestiti aperti" do
+    get member_url(members(:two))
+    assert_select "tbody tr", text: /4PPRMHHB/
+    assert_select "tbody tr", text: /INV-0003/
+    assert_not_select "tbody tr", text: /XPXABUWQ/
+    assert_not_select "tbody tr", text: /INV-0004/
+    assert_not_select "tbody tr", text: /INV-0001/
+  end
+
+  test "pagina del lettore con soli prestiti chiusi" do
+    get member_url(members(:one))
+    assert_not_select "tbody tr"
+    assert_select "tbody tr", text: /XPXABUWQ/, count: 0
+    assert_select "p", text: /Nessun prestito in corso/
   end
 end

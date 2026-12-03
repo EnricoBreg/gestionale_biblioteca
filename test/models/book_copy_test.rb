@@ -3,7 +3,7 @@ require "test_helper"
 class BookCopyTest < ActiveSupport::TestCase
   setup do
     @book = books(:one)
-    @book_copy = @book.book_copies.first
+    @book_copy = book_copies(:one)
     @member = members(:one)
   end
 
@@ -31,5 +31,35 @@ class BookCopyTest < ActiveSupport::TestCase
     Loan.create!(book_copy: @book_copy, member: @member, started_on: Date.current, due_on: Date.current + 30)
     assert_no_difference("BookCopy.count") { @book_copy.destroy }
     assert @book_copy.errors.of_kind?(:base, "restrict_dependent_destroy.has_many".to_sym)
+  end
+
+  test "current_loan mostra il prestito in corso per la copia" do
+    book_copy = book_copies(:two)
+    assert_equal loans(:two), book_copy.current_loan
+    assert_nil book_copies(:one).current_loan
+  end
+
+  test "available: copia con prestito aperto non compare" do
+    assert_not_includes BookCopy.available, book_copies(:two)
+  end
+
+  test "available: copia con soli prestiti chiusi compare" do
+    assert_includes BookCopy.available, book_copies(:one)
+  end
+
+  test "available: copia mai prestata compare" do
+    assert_includes BookCopy.available, book_copies(:no_lent)
+  end
+
+  test "unavailable: copia con prestito aperto compare" do
+    assert_includes BookCopy.unavailable, book_copies(:two)
+  end
+
+  test "unavailable: con soli prestiti chiusi" do
+    assert_not_includes BookCopy.unavailable, book_copies(:one)
+  end
+
+  test "unavailable: con copia mai prestata" do
+    assert_not_includes BookCopy.unavailable, book_copies(:no_lent)
   end
 end

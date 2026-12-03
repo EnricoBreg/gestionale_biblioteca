@@ -124,4 +124,34 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", Book.count
     assert_select "input[name=title][value]", 0
   end
+
+  test "Presta è un link solo per le copie non prestate" do
+    get book_url(books(:two))
+    assert_select "tbody tr", text: /INV-0001/ do
+      assert_select "a[href=?]", new_loan_path(book_copy_id: book_copies(:no_lent).id), text: "Presta"
+    end
+    assert_select "tbody tr", text: /INV-0004/ do
+      assert_select "a", text: "Presta", count: 0
+      assert_select "span[aria-disabled=true]", count: 0 # il link non viene disabilitato, non viene proprio fatto vedere
+    end
+  end
+
+  test "conteggi sulle copie disponibili e totali" do
+    get books_url
+
+    # books(:one) => 1 copia disponibile (book_copies(:one)) una occupata (book_copies(:three))
+    assert_select "tbody tr", text: /#{Regexp.escape(books(:one).title)}/ do
+      assert_select "td.nowrap", text: "1 di 2"
+    end
+
+    # books(:two) => 1 copia disponibile (book_copies(:two) occupata)
+    assert_select "tbody tr", text: /#{Regexp.escape(books(:two).title)}/ do
+      assert_select "td.nowrap", text: "1 di 3"
+    end
+
+    # book(:no_copy_book) => nessuna copia registrata
+    assert_select "tbody tr", text: /#{Regexp.escape(books(:no_copy_book).title)}/ do
+      assert_select "td.nowrap", text: "0 di 0"
+    end
+  end
 end

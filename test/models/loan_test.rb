@@ -3,7 +3,7 @@ require "test_helper"
 class LoanTest < ActiveSupport::TestCase
   setup do
     @book = books(:one)
-    @book_copy = @book.book_copies.first
+    @book_copy = book_copies(:one)
     @member = members(:one)
   end
 
@@ -77,7 +77,7 @@ test "copia del libro deve essere presente" do
     second_loan = Loan.new(book_copy: @book_copy, member: @member, started_on: Date.current, due_on: Date.current + 30)
 
     assert_not second_loan.valid?
-    assert second_loan.errors.of_kind?(:book_copy_id, :taken)
+    assert second_loan.errors.of_kind?(:book_copy, :taken)
   end
 
   test "una copia non può avere due prestiti in corso (validazioni saltate)" do
@@ -87,5 +87,32 @@ test "copia del libro deve essere presente" do
     assert_raises(ActiveRecord::RecordNotUnique) do
       second_loan.save(validate: false)
     end
+  end
+
+  test "for_member: include solo prestiti di uno specifico lettore" do
+    loans = Loan.for_member(members(:two).id)
+    assert_includes loans, loans(:two)
+    assert_includes loans, loans(:overdue)
+    assert_not_includes loans, loans(:three)
+    assert_not_includes loans, loans(:one)
+  end
+
+  test "for_book: include solo copie di un libro specifico" do
+    loans = Loan.for_book(books(:two).id)
+    assert_includes loans, loans(:two)
+    assert_includes loans, loans(:three)
+    assert_not_includes loans, loans(:one)
+    assert_not_includes loans, loans(:overdue)
+  end
+
+  test "search con filtri vuoti mostra tutto" do
+    assert_equal Loan.count, Loan.search({ member_id: nil, book_id: nil }).count
+  end
+
+  test "search con due filtri" do
+    loans = Loan.search({ member_id: members(:two).id, book_id: books(:two).id })
+    assert_includes loans, loans(:two)
+    assert_not_includes loans, loans(:three)
+    assert_not_includes loans, loans(:overdue)
   end
 end
