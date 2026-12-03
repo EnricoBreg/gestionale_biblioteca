@@ -2,13 +2,17 @@ class Loan < ApplicationRecord
   belongs_to :book_copy
   belongs_to :member
 
-  scope :open, -> { where(returned_on: nil) }
-  scope :closed, -> { where.not(returned_on: nil) }
-  scope :overdue, -> { open.where(due_on: ...Date.current) }
-  scope :ongoing, -> { open.where(due_on: Date.current..) }
+  LOAN_PERIOD = 30.days # durata standard di un prestito
+
+  scope :open,        -> { where(returned_on: nil) }
+  scope :closed,      -> { where.not(returned_on: nil) }
+  scope :overdue,     -> { open.where(due_on: ...Date.current) }
+  scope :ongoing,     -> { open.where(due_on: Date.current..) }
+  scope :for_member,  ->(id) { where(member_id: id) if id.present? }
+  scope :for_book,    ->(id) { joins(:book_copy).where(book_copies: { book: id }) if id.present? }
 
   validates :started_on, :due_on, presence: true
-  validates :book_copy_id, uniqueness: {
+  validates :book_copy, uniqueness: {
     conditions: -> { open },
     message: :already_lent
   }, unless: :returned_on?
@@ -33,6 +37,10 @@ class Loan < ApplicationRecord
 
   def self.human_status(value)
     I18n.t(value, scope: "activerecord.attributes.loan.statuses")
+  end
+
+  def self.search(filters)
+    for_member(filters[:member_id]).for_book(filters[:book_id])
   end
 
   private

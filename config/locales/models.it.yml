@@ -47,7 +47,7 @@ it:
         statuses:
           ongoing: In corso
           closed: Chiuso
-          overdue: In ritardo
+          overdue: Scaduto
 
 
   
@@ -55,7 +55,7 @@ it:
       models: 
         loan:
           attributes:
-            book_copy_id:
+            book_copy:
               already_lent: è già in prestito
             member:
               inactive: non è attivo

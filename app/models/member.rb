@@ -24,6 +24,7 @@ class Member < ApplicationRecord
   }
   scope :with_loans_count, -> { left_joins(:open_loans).group(:id)
                                   .select("members.*, COUNT(loans.id) AS loans_count") }
+  scope :active, -> { where(active: true) }
 
   normalizes :tax_code, with: ->(code) { code.strip.delete(" ").upcase }
   normalizes :email, with: ->(email) { email.strip.downcase.presence }

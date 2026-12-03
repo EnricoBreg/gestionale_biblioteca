@@ -6,8 +6,11 @@ class Book < ApplicationRecord
   scope :title_like,        ->(text) { where("books.title ILIKE ?", "%#{sanitize_sql_like(text.strip)}%") if text.present? }
   scope :of_category,       ->(category) { where(category: category) if category.present? }
   scope :author_like,       ->(author) { where("books.author ILIKE ?", "%#{sanitize_sql_like(author.strip)}%") if author.present? }
-  scope :with_copies_count, -> { left_joins(:book_copies).group(:id)
-                                  .select("books.*, COUNT(book_copies.id) AS copies_count") }
+  scope :with_copies_count, -> {
+    left_joins(book_copies: :current_loan).group(:id)
+      .select("books.*, COUNT(book_copies.id) AS copies_count,
+              COUNT(book_copies.id) - COUNT(loans.id) AS available_copies_count")
+  }
 
   normalizes :title, with: ->(title) { title.strip }
   normalizes :isbn, with: ->(isbn) { isbn.strip.delete("-").delete(" ").upcase }
