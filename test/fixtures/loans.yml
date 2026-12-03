@@ -13,3 +13,17 @@ two:
   started_on: <%= Date.current %>
   due_on: <%= Date.current + 30 %>
   returned_on: 
+
+three: 
+  book_copy: four
+  member: harry
+  started_on: <%= Date.current - 50 %>
+  due_on: <%= Date.current + 20 %>
+  returned_on:
+
+overdue: 
+  book_copy: three
+  member: two
+  started_on: <%= Date.current - 40 %>
+  due_on: <%= Date.current - 10 %>
+  returned_on: 

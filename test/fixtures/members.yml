@@ -16,6 +16,14 @@ two:
   phone: "+39 3524849665"
   active: true
 
+harry:
+  first_name: "Harry"
+  last_name: "Styles"
+  tax_code: "STYHRR26M45D095W"
+  email: "style.h@email.com"
+  phone:
+  active: true
+
 no_loans:
   first_name: "Giuseppe"
   last_name: "Carlo"
