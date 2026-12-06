@@ -139,9 +139,9 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
   test "conteggi sulle copie disponibili e totali" do
     get books_url
 
-    # books(:one) => 1 copia disponibile (book_copies(:one)) una occupata (book_copies(:three))
+    # books(:one) => 1 copia disponibile (book_copies(:one)) due occupate
     assert_select "tbody tr", text: /#{Regexp.escape(books(:one).title)}/ do
-      assert_select "td.nowrap", text: "1 di 2"
+      assert_select "td.nowrap", text: "1 di 3"
     end
 
     # books(:two) => 1 copia disponibile (book_copies(:two) occupata)

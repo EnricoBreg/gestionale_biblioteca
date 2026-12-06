@@ -42,7 +42,7 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
     link = css_select("a").find { |a| a.text == "Azzera" }["href"]
     get link
 
-    assert_select "tbody tr", 3 # default: vengono mostrati solo prestiti aperti
+    assert_select "tbody tr", 4 # default: vengono mostrati solo prestiti aperti
     assert_select "select[name=member_id] option[selected]", 0
   end
 
