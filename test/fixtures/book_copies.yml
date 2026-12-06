@@ -20,6 +20,11 @@ four:
   location: "Scaffale 2 - Sala C"
   book: two
 
+five:
+  inventory_code: "INV-0005"
+  location: "Scaffale 2 - Sala B"
+  book: one
+
 no_lent:
   inventory_code: "INV-0001"
   location: "Scaffale 1 - Sala A"

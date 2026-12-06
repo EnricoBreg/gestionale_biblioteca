@@ -21,6 +21,13 @@ three:
   due_on: <%= Date.current + 20 %>
   returned_on:
 
+due_in_three_days:
+  book_copy: five
+  member: harry
+  started_on: <%= Date.current - 20 %>
+  due_on: <%= Date.current + 2 %>
+  returned_on: 
+
 overdue: 
   book_copy: three
   member: two
