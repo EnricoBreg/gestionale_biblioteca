@@ -43,6 +43,11 @@ class Loan < ApplicationRecord
     for_member(filters[:member_id]).for_book(filters[:book_id])
   end
 
+  def due_in_three_days?
+    # calcola se un prestito non restituito è in scadenza tra 3 giorni
+    returned_on.nil? && due_on.between?(Date.current, Date.current + 3)
+  end
+
   private
 
   def due_on_not_before_started_on
