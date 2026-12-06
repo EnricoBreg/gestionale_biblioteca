@@ -1,0 +1,42 @@
+<% content_for :title, "Report: libri disponibili" %>
+
+<div class="page-header items-end">
+  <div>
+    <nav class="breadcrumb" aria-label="Percorso">
+      <%= link_to "Dashboard", reports_path %>
+      <span>Libri disponibili</span>
+    </nav>
+    <h1>Report: libri disponibili</h1>
+    <p class="subtitle">Titoli con almeno una copia non in prestito al <%= l(Date.current, format: :long) %></p>
+  </div>
+  <button type="button" class="secondary small" onclick="window.print()">Stampa</button>
+</div>
+
+<div id="books" class="table-wrap">
+  <% if @books.empty? %>
+    <p>Nessun libro trovato.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Titolo</th>
+          <th scope="col">Autore</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Copie libere</th>
+          <th scope="col">Collocazione delle copie libere</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @books.each do |book| %>
+        <tr>
+          <td><%= link_to book.title, book_path(book), class: "font-medium" %></td>
+          <td><%= book.author %></td>
+          <td><%= book.category %></td>
+          <td class="nowrap"><strong><%= book.available_copies_count %></strong> di <%= book.copies_count %></td>
+          <td class="text-sm text-muted"><%= book.book_copies.filter { !it.current_loan }.map { it.location }.join("; ") %></td>
+        </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

@@ -1,0 +1,94 @@
+<% content_for :title, "Report: prestiti aperti" %>
+
+<div class="page-header items-end">
+  <div>
+    <!-- .breadcrumb -> le barre "/" tra le voci le aggiunge il CSS -->
+    <nav class="breadcrumb" aria-label="Percorso">
+      <%= link_to "Dashboard", reports_path %>
+      <span>Prestiti aperti</span>
+    </nav>
+    <h1>Report: prestiti aperti</h1>
+    <p class="subtitle">Prestiti senza data di restituzione al <%= l(Date.current, format: :long) %>, ordinati per scadenza</p>
+  </div>
+  <button type="button" class="secondary small" onclick="window.print()">Stampa</button>
+</div>
+
+<section class="grid cols-auto" aria-label="Riepilogo">
+  <div id="open" class="stat">
+    <span class="stat-label">Totale aperti</span>
+    <span class="stat-value"><%= @loans.size %></span>
+  </div>
+  <div id="overdue" class="stat">
+    <span class="stat-label">Scaduti</span>
+    <span class="stat-value text-danger"><%= @loans.filter { it.overdue? }.size %></span>
+  </div>
+  <div id="due_in_three_days" class="stat">
+    <span class="stat-label">In scadenza entro 3 giorni</span>
+    <span class="stat-value text-warning"><%= @loans.filter { it.due_in_three_days? }.size %></span>
+  </div>
+  <div id="ongoing" class="stat">
+    <span class="stat-label">In corso</span>
+    <span class="stat-value"><%= @loans.filter { it.ongoing? && !it.due_in_three_days? }.size %></span>
+  </div>
+</section>
+
+<%= form_with url: on_loan_reports_path, method: :get, class: "filters", role: "search" do |form| %>
+  <label class="grow-1">
+    Ordinamento
+    <%= form.select :dir, [ 
+        [ "Ordine crescente (data scadenza)", "asc" ],
+        [ "Ordine decrescente (data scadenza)", "desc" ]
+      ], selected: params[:dir] %>
+  </label>
+  <div class="flex gap-2">
+    <%= form.button "Ordina", class: "outline", type: :submit %>
+    <%= link_to "Azzera", on_loan_reports_path, class: "secondary", role: :button %>
+  </div>
+<% end %>
+
+<div id="loans" class="table-wrap">
+  <% if @loans.empty? %>
+    <p>Nessun prestito trovato.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Libro</th>
+          <th scope="col">Copia</th>
+          <th scope="col">Lettore</th>
+          <th scope="col">Inizio</th>
+          <th scope="col">Scadenza</th>
+          <th scope="col">Giorni</th>
+          <th scope="col">Stato</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @loans.each do |loan| %>
+          <tr>
+            <td class="cell-main"><%= loan.book_copy.book.title %></td>
+            <td class="mono"><%= loan.book_copy.inventory_code %></td>
+            <td class="nowrap"><%= loan.member.full_name %></td>
+            <td class="nowrap"><%= l(loan.started_on) %></td>
+            <td class="nowrap"><%= l(loan.due_on) %></td>
+            <% if loan.overdue? %>
+              <td class="nowrap font-bold text-danger">
+                <%= due_label(loan) %>
+              </td>
+              <td><span class="badge late">Scaduto</span></td>
+            <% elsif loan.due_in_three_days? %>
+              <td class="nowrap font-bold text-warning">
+                <%= due_label(loan) %>
+              </td>
+              <td><span class="badge warning">In scadenza</span></td>
+            <% else %>
+              <td class="nowrap font-bold">
+                <%= due_label(loan) %>
+              </td>
+              <td><span class="badge info">In corso</span></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

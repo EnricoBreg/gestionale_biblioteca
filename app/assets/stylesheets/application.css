@@ -37,11 +37,11 @@
   --color-danger-hover: #8c1d18;
   --color-danger-soft: #fdecea;
 
-  --color-warning: #f5b301;        
+  --color-warning: #f5b301;        /* fondo del pulsante pieno */
   --color-warning-hover: #e0a100;
-  --color-warning-strong: #b45309; 
-  --color-warning-text: #92400e;   
-  --color-on-warning: #3d2600;     
+  --color-warning-strong: #b45309; /* bordo della variante outline */
+  --color-warning-text: #92400e;   /* testo arancio scuro su bianco */
+  --color-on-warning: #3d2600;     /* testo scuro sul fondo giallo */
   --color-warning-soft: #fff4d6;
 
   --color-neutral: #4d5360;
@@ -287,6 +287,9 @@ input[type="submit"]:hover,
   color: var(--color-danger-hover);
 }
 
+/* Variante di avviso (Sollecita, Proroga, Disattiva): class="warning"
+   Fondo giallo-arancio con testo SCURO: il testo bianco sul giallo
+   non sarebbe leggibile (contrasto sotto 2:1). */
 .warning {
   background: var(--color-warning);
   border-color: var(--color-warning);
@@ -298,6 +301,7 @@ input[type="submit"]:hover,
   color: var(--color-on-warning);
 }
 
+/* Avviso con solo bordo, più discreto: class="warning outline" */
 .warning.outline {
   background: var(--color-bg);
   border-color: var(--color-warning-strong);
@@ -603,8 +607,11 @@ td a:not([role="button"]) {
   background: var(--color-danger);
   color: #ffffff;
 }
+/* Avviso: <span class="badge warning">Scade tra 2 giorni</span>
+   Fondo giallo chiaro e testo arancio scuro, come .badge.info ma
+   nella tinta di avviso. */
 .badge.warning {
-  background: var(--color-warning-soft); 
+  background: var(--color-warning-soft);
   color: var(--color-warning-text);
 }
 
@@ -788,6 +795,9 @@ dl.summary dd { margin: 0; color: var(--color-heading); overflow-wrap: anywhere;
 .mt-4 { margin-top: var(--space-4); }
 .mt-5 { margin-top: var(--space-5); }
 .mt-6 { margin-top: var(--space-6); }
+/* Spinge l'elemento in fondo a un contenitore .flex-col
+   (es. il piè di una card quando le card affiancate hanno altezze diverse) */
+.mt-auto { margin-top: auto; }
 .mb-0 { margin-bottom: 0; }
 .mb-2 { margin-bottom: var(--space-2); }
 .mb-4 { margin-bottom: var(--space-4); }
@@ -797,6 +807,7 @@ dl.summary dd { margin: 0; color: var(--color-heading); overflow-wrap: anywhere;
 /* Testo */
 .text-muted  { color: var(--color-muted); }
 .text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning-text); }
 .text-right  { text-align: right; }
 .text-center { text-align: center; }
 .text-sm     { font-size: 14px; }
@@ -821,6 +832,20 @@ dl.summary dd { margin: 0; color: var(--color-heading); overflow-wrap: anywhere;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Stampa dei report: si stampano solo titolo, riepilogo e tabella.
+   Aggiungi class="no-print" a qualunque altro elemento da nascondere. */
+@media print {
+  .site-header,
+  .filters,
+  .pagination,
+  .breadcrumb,
+  .cell-actions,
+  .no-print { display: none !important; }
+  .page { padding-block: 0; }
+  body { font-size: 12pt; }
+  .badge { border: 1px solid currentColor; }
 }
 
 /* Schermi stretti: le griglie a colonne fisse diventano a colonna singola */
